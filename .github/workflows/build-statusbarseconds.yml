@@ -1,0 +1,232 @@
+name: build-statusbarseconds
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare Theos
+        uses: Sini921/theos-action@main
+      - name: Install packaging tools
+        run: brew install dpkg ldid || true
+      - name: Write sources
+        run: |
+          echo 'ZXhwb3J0IFBBQ0tBR0VfVkVSU0lPTiA6PSAxLjAuMApleHBvcnQgQVJDSFMgOj0gYXJtNjQgYXJt' > Makefile.b64
+          echo 'NjRlCmV4cG9ydCBUQVJHRVQgOj0gaXBob25lOmNsYW5nOmxhdGVzdDoxNS4wCmV4cG9ydCBUSEVP' >> Makefile.b64
+          echo 'U19QQUNLQUdFX1NDSEVNRSA/PSByb290aGlkZQoKaW5jbHVkZSAkKFRIRU9TKS9tYWtlZmlsZXMv' >> Makefile.b64
+          echo 'Y29tbW9uLm1rCgpUV0VBS19OQU1FID0gU3RhdHVzQmFyU2Vjb25kcwpTdGF0dXNCYXJTZWNvbmRz' >> Makefile.b64
+          echo 'X0ZJTEVTID0gVHdlYWsueApTdGF0dXNCYXJTZWNvbmRzX0NGTEFHUyA9IC1mb2JqYy1hcmMgLVdu' >> Makefile.b64
+          echo 'by1kZXByZWNhdGVkLWRlY2xhcmF0aW9ucwpTdGF0dXNCYXJTZWNvbmRzX0ZSQU1FV09SS1MgPSBV' >> Makefile.b64
+          echo 'SUtpdCBGb3VuZGF0aW9uIENvcmVGb3VuZGF0aW9uCgppbmNsdWRlICQoVEhFT1NfTUFLRV9QQVRI' >> Makefile.b64
+          echo 'KS90d2Vhay5tawo=' >> Makefile.b64
+          python3 -c "import base64,pathlib; p=pathlib.Path('Makefile'); p.write_bytes(base64.b64decode(pathlib.Path('Makefile.b64').read_text().replace(chr(10),'')))"
+          echo 'UGFja2FnZTogY29tLnpjeWFuZy5zdGF0dXNiYXJzZWNvbmRzCk5hbWU6IFN0YXR1c0JhclNlY29u' > control.b64
+          echo 'ZHMKVmVyc2lvbjogMS4wLjAKQXJjaGl0ZWN0dXJlOiBpcGhvbmVvcy1hcm0KRGVzY3JpcHRpb246' >> control.b64
+          echo 'IFNob3cgc2Vjb25kcyBhZnRlciB0aGUgc3RhdHVzIGJhciB0aW1lIHdpdGggYSAxSHogcmVmcmVz' >> control.b64
+          echo 'aCwgYXV0by1zY2FsZSB0aGUgY2xvY2sgZm9udCB3aGVuIG90aGVyIHN0YXR1cyBiYXIgaWNvbnMg' >> control.b64
+          echo 'YXBwZWFyLCBhbmQgYWRhcHQgdGV4dCBjb2xvciB0byBEYXJrIE1vZGUuIEZvciBSZWxheGluIChS' >> control.b64
+          echo 'b290SGlkZSkuCk1haW50YWluZXI6IHpjeWFuZzY2OApBdXRob3I6IHpjeWFuZzY2OApTZWN0aW9u' >> control.b64
+          echo 'OiBUd2Vha3MKRGVwZW5kczogZmlybXdhcmUgKD49IDE1LjApLCBtb2JpbGVzdWJzdHJhdGUK' >> control.b64
+          python3 -c "import base64,pathlib; p=pathlib.Path('control'); p.write_bytes(base64.b64decode(pathlib.Path('control.b64').read_text().replace(chr(10),'')))"
+          echo 'ewoJRmlsdGVyID0gewoJCUJ1bmRsZXMgPSAoCgkJCSJjb20uYXBwbGUuc3ByaW5nYm9hcmQiLAoJ' > StatusBarSeconds.plist.b64
+          echo 'CSk7Cgl9Owp9Cg==' >> StatusBarSeconds.plist.b64
+          python3 -c "import base64,pathlib; p=pathlib.Path('StatusBarSeconds.plist'); p.write_bytes(base64.b64decode(pathlib.Path('StatusBarSeconds.plist.b64').read_text().replace(chr(10),'')))"
+          echo 'I2ltcG9ydCA8VUlLaXQvVUlLaXQuaD4KI2ltcG9ydCA8Rm91bmRhdGlvbi9Gb3VuZGF0aW9uLmg+' > Tweak.x.b64
+          echo 'CgovLyBTdGF0dXNCYXJTZWNvbmRzIOKAlCBSb290SGlkZSAvIFJlbGF4aW4KLy8gQXBwZW5kcyA6' >> Tweak.x.b64
+          echo 'U1MgdG8gdGhlIHN0YXR1cyBiYXIgY2xvY2ssIHJlZnJlc2hlcyBvbiBldmVyeSB3aG9sZSBzZWNv' >> Tweak.x.b64
+          echo 'bmQsCi8vIGF1dG8tc2NhbGVzIHRoZSBjbG9jayBmb250IHdoZW4gb3RoZXIgc3RhdHVzIGJhciBp' >> Tweak.x.b64
+          echo 'Y29ucyBhcHBlYXIsIGFuZAovLyBmb2xsb3dzIHRoZSBzeXN0ZW0gRGFyayBNb2RlIGFwcGVhcmFu' >> Tweak.x.b64
+          echo 'Y2UgYXV0b21hdGljYWxseS4KCnN0YXRpYyBjaGFyIGtTQkJhc2VGb250S2V5OwpzdGF0aWMgY2hh' >> Tweak.x.b64
+          echo 'ciBrU0JCYXNlQ29sb3JLZXk7CnN0YXRpYyBjaGFyIGtTQlJlZ2lzdGVyZWRLZXk7CnN0YXRpYyBj' >> Tweak.x.b64
+          echo 'aGFyIGtTQkxhc3RUZXh0S2V5OwoKc3RhdGljIE5TUG9pbnRlckFycmF5ICpTQlZpZXdzKHZvaWQp' >> Tweak.x.b64
+          echo 'IHsKICAgIHN0YXRpYyBOU1BvaW50ZXJBcnJheSAqdmlld3MgPSBuaWw7CiAgICBzdGF0aWMgZGlz' >> Tweak.x.b64
+          echo 'cGF0Y2hfb25jZV90IG9uY2U7CiAgICBkaXNwYXRjaF9vbmNlKCZvbmNlLCBeewogICAgICAgIHZp' >> Tweak.x.b64
+          echo 'ZXdzID0gW05TUG9pbnRlckFycmF5IHdlYWtPYmplY3RzUG9pbnRlckFycmF5XTsKICAgIH0pOwog' >> Tweak.x.b64
+          echo 'ICAgcmV0dXJuIHZpZXdzOwp9CgpzdGF0aWMgQk9PTCBTQkV4dHJhY3RCYXNlVGltZShOU1N0cmlu' >> Tweak.x.b64
+          echo 'ZyAqdGV4dCwgTlNTdHJpbmcgKipiYXNlT3V0KSB7CiAgICBpZiAoIXRleHQgfHwgdGV4dC5sZW5n' >> Tweak.x.b64
+          echo 'dGggPCAzKSByZXR1cm4gTk87CiAgICBOU1N0cmluZyAqY2xlYW4gPSB0ZXh0OwogICAgLy8gU3Ry' >> Tweak.x.b64
+          echo 'aXAgYSBwcmV2aW91c2x5IGFwcGVuZGVkIDpTUyBzbyB3ZSBuZXZlciBzdGFjayBzZWNvbmRzLgog' >> Tweak.x.b64
+          echo 'ICAgTlNSYW5nZSBsYXN0Q29sb24gPSBbdGV4dCByYW5nZU9mU3RyaW5nOkAiOiIgb3B0aW9uczpO' >> Tweak.x.b64
+          echo 'U0JhY2t3YXJkc1NlYXJjaF07CiAgICBpZiAobGFzdENvbG9uLmxvY2F0aW9uICE9IE5TTm90Rm91' >> Tweak.x.b64
+          echo 'bmQgJiYKICAgICAgICBsYXN0Q29sb24ubG9jYXRpb24gKyAzID09IHRleHQubGVuZ3RoICYmCiAg' >> Tweak.x.b64
+          echo 'ICAgICAgW1t0ZXh0IHN1YnN0cmluZ0Zyb21JbmRleDpsYXN0Q29sb24ubG9jYXRpb24gKyAxXSBy' >> Tweak.x.b64
+          echo 'YW5nZU9mQ2hhcmFjdGVyRnJvbVNldDpbTlNDaGFyYWN0ZXJTZXQgZGVjaW1hbERpZ2l0Q2hhcmFj' >> Tweak.x.b64
+          echo 'dGVyU2V0XV0ubG9jYXRpb24gIT0gTlNOb3RGb3VuZCkgewogICAgICAgIE5TUmFuZ2UgcHJldiA9' >> Tweak.x.b64
+          echo 'IFt0ZXh0IHJhbmdlT2ZTdHJpbmc6QCI6IiBvcHRpb25zOk5TQmFja3dhcmRzU2VhcmNoIHJhbmdl' >> Tweak.x.b64
+          echo 'Ok5TTWFrZVJhbmdlKDAsIGxhc3RDb2xvbi5sb2NhdGlvbildOwogICAgICAgIGlmIChwcmV2Lmxv' >> Tweak.x.b64
+          echo 'Y2F0aW9uICE9IE5TTm90Rm91bmQpIHsKICAgICAgICAgICAgY2xlYW4gPSBbdGV4dCBzdWJzdHJp' >> Tweak.x.b64
+          echo 'bmdUb0luZGV4Omxhc3RDb2xvbi5sb2NhdGlvbl07CiAgICAgICAgfQogICAgfQogICAgc3RhdGlj' >> Tweak.x.b64
+          echo 'IE5TUmVndWxhckV4cHJlc3Npb24gKnRpbWVSZWdleCA9IG5pbDsKICAgIHN0YXRpYyBkaXNwYXRj' >> Tweak.x.b64
+          echo 'aF9vbmNlX3Qgb25jZTsKICAgIGRpc3BhdGNoX29uY2UoJm9uY2UsIF57CiAgICAgICAgdGltZVJl' >> Tweak.x.b64
+          echo 'Z2V4ID0gW05TUmVndWxhckV4cHJlc3Npb24gcmVndWxhckV4cHJlc3Npb25XaXRoUGF0dGVybjpA' >> Tweak.x.b64
+          echo 'Il4o5LiK5Y2IfOS4i+WNiHxBTXxQTXxhbXxwbSk/XFxzKlxcZHsxLDJ9OlxcZHsyfVxccyooQU18' >> Tweak.x.b64
+          echo 'UE18YW18cG0pPyQiCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg' >> Tweak.x.b64
+          echo 'ICAgICAgICAgICAgICAgICBvcHRpb25zOjAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg' >> Tweak.x.b64
+          echo 'ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgZXJyb3I6bmlsXTsKICAgIH0pOwogICAg' >> Tweak.x.b64
+          echo 'aWYgKFt0aW1lUmVnZXggbnVtYmVyT2ZNYXRjaGVzSW5TdHJpbmc6Y2xlYW4gb3B0aW9uczowIHJh' >> Tweak.x.b64
+          echo 'bmdlOk5TTWFrZVJhbmdlKDAsIGNsZWFuLmxlbmd0aCldICE9IDEpIHsKICAgICAgICByZXR1cm4g' >> Tweak.x.b64
+          echo 'Tk87CiAgICB9CiAgICBpZiAoYmFzZU91dCkgKmJhc2VPdXQgPSBjbGVhbjsKICAgIHJldHVybiBZ' >> Tweak.x.b64
+          echo 'RVM7Cn0KCnN0YXRpYyBOU1N0cmluZyAqU0JUaW1lV2l0aFNlY29uZHMoTlNTdHJpbmcgKmJhc2Up' >> Tweak.x.b64
+          echo 'IHsKICAgIE5TRGF0ZUNvbXBvbmVudHMgKmNvbXAgPSBbW05TQ2FsZW5kYXIgY3VycmVudENhbGVu' >> Tweak.x.b64
+          echo 'ZGFyXSBjb21wb25lbnRzOk5TQ2FsZW5kYXJVbml0U2Vjb25kIGZyb21EYXRlOltOU0RhdGUgZGF0' >> Tweak.x.b64
+          echo 'ZV1dOwogICAgcmV0dXJuIFtOU1N0cmluZyBzdHJpbmdXaXRoRm9ybWF0OkAiJUA6JTAybGQiLCBi' >> Tweak.x.b64
+          echo 'YXNlLCAobG9uZyljb21wLnNlY29uZF07Cn0KCnN0YXRpYyB2b2lkIFNCUmVnaXN0ZXJWaWV3KFVJ' >> Tweak.x.b64
+          echo 'VmlldyAqdmlldykgewogICAgaWYgKCF2aWV3KSByZXR1cm47CiAgICBpZiAoIW9iamNfZ2V0QXNz' >> Tweak.x.b64
+          echo 'b2NpYXRlZE9iamVjdCh2aWV3LCAma1NCUmVnaXN0ZXJlZEtleSkpIHsKICAgICAgICBvYmpjX3Nl' >> Tweak.x.b64
+          echo 'dEFzc29jaWF0ZWRPYmplY3QodmlldywgJmtTQlJlZ2lzdGVyZWRLZXksIEBZRVMsIE9CSkNfQVNT' >> Tweak.x.b64
+          echo 'T0NJQVRJT05fUkVUQUlOX05PTkFUT01JQyk7CiAgICAgICAgaWYgKFt2aWV3IHJlc3BvbmRzVG9T' >> Tweak.x.b64
+          echo 'ZWxlY3RvcjpAc2VsZWN0b3IoZm9udCldKSB7CiAgICAgICAgICAgIFVJRm9udCAqZm9udCA9IFt2' >> Tweak.x.b64
+          echo 'aWV3IHZhbHVlRm9yS2V5OkAiZm9udCJdOwogICAgICAgICAgICBpZiAoZm9udCkgb2JqY19zZXRB' >> Tweak.x.b64
+          echo 'c3NvY2lhdGVkT2JqZWN0KHZpZXcsICZrU0JCYXNlRm9udEtleSwgZm9udCwgT0JKQ19BU1NPQ0lB' >> Tweak.x.b64
+          echo 'VElPTl9SRVRBSU5fTk9OQVRPTUlDKTsKICAgICAgICB9CiAgICAgICAgaWYgKFt2aWV3IHJlc3Bv' >> Tweak.x.b64
+          echo 'bmRzVG9TZWxlY3RvcjpAc2VsZWN0b3IodGV4dENvbG9yKV0pIHsKICAgICAgICAgICAgVUlDb2xv' >> Tweak.x.b64
+          echo 'ciAqY29sb3IgPSBbdmlldyB2YWx1ZUZvcktleTpAInRleHRDb2xvciJdOwogICAgICAgICAgICBp' >> Tweak.x.b64
+          echo 'ZiAoY29sb3IpIG9iamNfc2V0QXNzb2NpYXRlZE9iamVjdCh2aWV3LCAma1NCQmFzZUNvbG9yS2V5' >> Tweak.x.b64
+          echo 'LCBjb2xvciwgT0JKQ19BU1NPQ0lBVElPTl9SRVRBSU5fTk9OQVRPTUlDKTsKICAgICAgICB9CiAg' >> Tweak.x.b64
+          echo 'ICB9CiAgICBOU1BvaW50ZXJBcnJheSAqYXJyID0gU0JWaWV3cygpOwogICAgZm9yIChOU1VJbnRl' >> Tweak.x.b64
+          echo 'Z2VyIGkgPSAwOyBpIDwgYXJyLmNvdW50OyBpKyspIHsKICAgICAgICBpZiAoW2FyciBwb2ludGVy' >> Tweak.x.b64
+          echo 'QXRJbmRleDppXSA9PSAoX19icmlkZ2Ugdm9pZCAqKXZpZXcpIHJldHVybjsKICAgIH0KICAgIFth' >> Tweak.x.b64
+          echo 'cnIgYWRkUG9pbnRlcjooX19icmlkZ2Ugdm9pZCAqKXZpZXddOwogICAgW2FyciBjb21wYWN0XTsK' >> Tweak.x.b64
+          echo 'fQoKc3RhdGljIENHRmxvYXQgU0JBdmFpbGFibGVXaWR0aEZvclRpbWVWaWV3KFVJVmlldyAqdmll' >> Tweak.x.b64
+          echo 'dykgewogICAgVUlWaWV3ICpwYXJlbnQgPSB2aWV3LnN1cGVydmlldzsKICAgIGlmICghcGFyZW50' >> Tweak.x.b64
+          echo 'KSByZXR1cm4gQ0dGTE9BVF9NQVg7CiAgICBDR1JlY3Qgc2VsZlJlY3QgPSB2aWV3LmZyYW1lOwog' >> Tweak.x.b64
+          echo 'ICAgQ0dGbG9hdCBhdmFpbCA9IENHUmVjdEdldFdpZHRoKHBhcmVudC5ib3VuZHMpIC0gQ0dSZWN0' >> Tweak.x.b64
+          echo 'R2V0TWluWChzZWxmUmVjdCk7CiAgICBDR0Zsb2F0IG5lYXJlc3RSaWdodCA9IENHRkxPQVRfTUFY' >> Tweak.x.b64
+          echo 'OwogICAgZm9yIChVSVZpZXcgKnNpYmxpbmcgaW4gcGFyZW50LnN1YnZpZXdzKSB7CiAgICAgICAg' >> Tweak.x.b64
+          echo 'aWYgKHNpYmxpbmcgPT0gdmlldyB8fCBzaWJsaW5nLmhpZGRlbiB8fCBzaWJsaW5nLmFscGhhIDwg' >> Tweak.x.b64
+          echo 'MC4wNSkgY29udGludWU7CiAgICAgICAgaWYgKENHUmVjdElzRW1wdHkoc2libGluZy5mcmFtZSkp' >> Tweak.x.b64
+          echo 'IGNvbnRpbnVlOwogICAgICAgIENHRmxvYXQgc2liTWluWCA9IENHUmVjdEdldE1pblgoc2libGlu' >> Tweak.x.b64
+          echo 'Zy5mcmFtZSk7CiAgICAgICAgaWYgKHNpYk1pblggPD0gQ0dSZWN0R2V0TWluWChzZWxmUmVjdCkg' >> Tweak.x.b64
+          echo 'KyAxLjApIGNvbnRpbnVlOwogICAgICAgIGlmIChzaWJNaW5YID49IG5lYXJlc3RSaWdodCkgY29u' >> Tweak.x.b64
+          echo 'dGludWU7CiAgICAgICAgQ0dGbG9hdCBtaWRZID0gQ0dSZWN0R2V0TWlkWShzaWJsaW5nLmZyYW1l' >> Tweak.x.b64
+          echo 'KTsKICAgICAgICBpZiAobWlkWSA8IENHUmVjdEdldE1pblkoc2VsZlJlY3QpIC0gMjQuMCB8fCBt' >> Tweak.x.b64
+          echo 'aWRZID4gQ0dSZWN0R2V0TWF4WShzZWxmUmVjdCkgKyAyNC4wKSBjb250aW51ZTsKICAgICAgICBu' >> Tweak.x.b64
+          echo 'ZWFyZXN0UmlnaHQgPSBzaWJNaW5YOwogICAgfQogICAgaWYgKG5lYXJlc3RSaWdodCA8IENHRkxP' >> Tweak.x.b64
+          echo 'QVRfTUFYKSB7CiAgICAgICAgYXZhaWwgPSBNSU4oYXZhaWwsIG5lYXJlc3RSaWdodCAtIENHUmVj' >> Tweak.x.b64
+          echo 'dEdldE1pblgoc2VsZlJlY3QpIC0gMi4wKTsKICAgIH0KICAgIHJldHVybiBNQVgoYXZhaWwsIDE2' >> Tweak.x.b64
+          echo 'LjApOwp9CgpzdGF0aWMgVUlDb2xvciAqU0JSZXNvbHZlZFRleHRDb2xvcihVSVZpZXcgKnZpZXcp' >> Tweak.x.b64
+          echo 'IHsKICAgIFVJVHJhaXRDb2xsZWN0aW9uICp0cmFpdHMgPSB2aWV3LnRyYWl0Q29sbGVjdGlvbjsK' >> Tweak.x.b64
+          echo 'ICAgIGlmICghdHJhaXRzKSB0cmFpdHMgPSBbVUlUcmFpdENvbGxlY3Rpb24gY3VycmVudFRyYWl0' >> Tweak.x.b64
+          echo 'Q29sbGVjdGlvbl07CiAgICBCT09MIGRhcmsgPSAodHJhaXRzLnVzZXJJbnRlcmZhY2VTdHlsZSA9' >> Tweak.x.b64
+          echo 'PSBVSVVzZXJJbnRlcmZhY2VTdHlsZURhcmspOwoKICAgIFVJVmlldyAqYW5jZXN0b3IgPSB2aWV3' >> Tweak.x.b64
+          echo 'LnN1cGVydmlldzsKICAgIHdoaWxlIChhbmNlc3RvcikgewogICAgICAgIE5TU3RyaW5nICpjbHMg' >> Tweak.x.b64
+          echo 'PSBOU1N0cmluZ0Zyb21DbGFzcyhbYW5jZXN0b3IgY2xhc3NdKTsKICAgICAgICBpZiAoW2NscyBj' >> Tweak.x.b64
+          echo 'b250YWluc1N0cmluZzpAIlVJU3RhdHVzQmFyIl0gJiYgW2FuY2VzdG9yIHJlc3BvbmRzVG9TZWxl' >> Tweak.x.b64
+          echo 'Y3RvcjpAc2VsZWN0b3Ioc3R5bGUpXSkgewogICAgICAgICAgICBOU0ludGVnZXIgc3R5bGUgPSBb' >> Tweak.x.b64
+          echo 'W2FuY2VzdG9yIHZhbHVlRm9yS2V5OkAic3R5bGUiXSBpbnRlZ2VyVmFsdWVdOwogICAgICAgICAg' >> Tweak.x.b64
+          echo 'ICBpZiAoc3R5bGUgPT0gVUlTdGF0dXNCYXJTdHlsZUxpZ2h0Q29udGVudCkgZGFyayA9IFlFUzsK' >> Tweak.x.b64
+          echo 'ICAgICAgICAgICAgZWxzZSBpZiAoc3R5bGUgPT0gVUlTdGF0dXNCYXJTdHlsZURhcmtDb250ZW50' >> Tweak.x.b64
+          echo 'KSBkYXJrID0gTk87CiAgICAgICAgICAgIGJyZWFrOwogICAgICAgIH0KICAgICAgICBhbmNlc3Rv' >> Tweak.x.b64
+          echo 'ciA9IGFuY2VzdG9yLnN1cGVydmlldzsKICAgIH0KICAgIFVJQ29sb3IgKmN1cnJlbnQgPSBbdmll' >> Tweak.x.b64
+          echo 'dyByZXNwb25kc1RvU2VsZWN0b3I6QHNlbGVjdG9yKHRleHRDb2xvcildID8gW3ZpZXcgdmFsdWVG' >> Tweak.x.b64
+          echo 'b3JLZXk6QCJ0ZXh0Q29sb3IiXSA6IG5pbDsKICAgIENHRmxvYXQgYWxwaGEgPSBjdXJyZW50ID8g' >> Tweak.x.b64
+          echo 'Q0dDb2xvckdldEFscGhhKGN1cnJlbnQuQ0dDb2xvcikgOiAxLjA7CiAgICByZXR1cm4gW2Rhcmsg' >> Tweak.x.b64
+          echo 'PyBbVUlDb2xvciB3aGl0ZUNvbG9yXSA6IFtVSUNvbG9yIGJsYWNrQ29sb3JdIGNvbG9yV2l0aEFs' >> Tweak.x.b64
+          echo 'cGhhQ29tcG9uZW50OmFscGhhXTsKfQoKc3RhdGljIHZvaWQgU0JTZXRUZXh0VmFsdWUoVUlWaWV3' >> Tweak.x.b64
+          echo 'ICp2aWV3LCBOU1N0cmluZyAqdGV4dCkgewogICAgaWYgKFt2aWV3IHJlc3BvbmRzVG9TZWxlY3Rv' >> Tweak.x.b64
+          echo 'cjpAc2VsZWN0b3Ioc2V0VGV4dDopXSkgewogICAgICAgIFsoaWQpdmlldyBzZXRUZXh0OnRleHRd' >> Tweak.x.b64
+          echo 'OwogICAgfSBlbHNlIHsKICAgICAgICBAdHJ5IHsgW3ZpZXcgc2V0VmFsdWU6dGV4dCBmb3JLZXk6' >> Tweak.x.b64
+          echo 'QCJ0ZXh0Il07IH0gQGNhdGNoIChOU0V4Y2VwdGlvbiAqZSkge30KICAgIH0KfQoKc3RhdGljIHZv' >> Tweak.x.b64
+          echo 'aWQgU0JBcHBseUF1dG9GaXQoVUlWaWV3ICp2aWV3KSB7CiAgICBzdGF0aWMgQk9PTCBidXN5ID0g' >> Tweak.x.b64
+          echo 'Tk87CiAgICBpZiAoYnVzeSB8fCAhdmlldyB8fCAhdmlldy53aW5kb3cpIHJldHVybjsKICAgIGJ1' >> Tweak.x.b64
+          echo 'c3kgPSBZRVM7CiAgICBAdHJ5IHsKICAgICAgICBOU1N0cmluZyAqYmFzZSA9IG5pbDsKICAgICAg' >> Tweak.x.b64
+          echo 'ICBpZiAoIVNCRXh0cmFjdEJhc2VUaW1lKFt2aWV3IHZhbHVlRm9yS2V5OkAidGV4dCJdLCAmYmFz' >> Tweak.x.b64
+          echo 'ZSkpIHJldHVybjsKICAgICAgICBOU1N0cmluZyAqZnVsbCA9IFNCVGltZVdpdGhTZWNvbmRzKGJh' >> Tweak.x.b64
+          echo 'c2UpOwogICAgICAgIE5TU3RyaW5nICpsYXN0ID0gb2JqY19nZXRBc3NvY2lhdGVkT2JqZWN0KHZp' >> Tweak.x.b64
+          echo 'ZXcsICZrU0JMYXN0VGV4dEtleSk7CiAgICAgICAgaWYgKCFbbGFzdCBpc0VxdWFsVG9TdHJpbmc6' >> Tweak.x.b64
+          echo 'ZnVsbF0pIHsKICAgICAgICAgICAgU0JTZXRUZXh0VmFsdWUodmlldywgZnVsbCk7CiAgICAgICAg' >> Tweak.x.b64
+          echo 'ICAgIG9iamNfc2V0QXNzb2NpYXRlZE9iamVjdCh2aWV3LCAma1NCTGFzdFRleHRLZXksIGZ1bGws' >> Tweak.x.b64
+          echo 'IE9CSkNfQVNTT0NJQVRJT05fUkVUQUlOX05PTkFUT01JQyk7CiAgICAgICAgfQoKICAgICAgICBp' >> Tweak.x.b64
+          echo 'ZiAoW3ZpZXcgcmVzcG9uZHNUb1NlbGVjdG9yOkBzZWxlY3RvcihzZXRUZXh0Q29sb3I6KV0pIHsK' >> Tweak.x.b64
+          echo 'ICAgICAgICAgICAgVUlDb2xvciAqcmVzb2x2ZWQgPSBTQlJlc29sdmVkVGV4dENvbG9yKHZpZXcp' >> Tweak.x.b64
+          echo 'OwogICAgICAgICAgICBVSUNvbG9yICpjdXJyZW50ID0gW3ZpZXcgdmFsdWVGb3JLZXk6QCJ0ZXh0' >> Tweak.x.b64
+          echo 'Q29sb3IiXTsKICAgICAgICAgICAgaWYgKCFbY3VycmVudCBpc0VxdWFsOnJlc29sdmVkXSkgewog' >> Tweak.x.b64
+          echo 'ICAgICAgICAgICAgICAgW3ZpZXcgc2V0VmFsdWU6cmVzb2x2ZWQgZm9yS2V5OkAidGV4dENvbG9y' >> Tweak.x.b64
+          echo 'Il07CiAgICAgICAgICAgIH0KICAgICAgICB9CgogICAgICAgIFVJRm9udCAqYmFzZUZvbnQgPSBv' >> Tweak.x.b64
+          echo 'YmpjX2dldEFzc29jaWF0ZWRPYmplY3QodmlldywgJmtTQkJhc2VGb250S2V5KTsKICAgICAgICBp' >> Tweak.x.b64
+          echo 'ZiAoIWJhc2VGb250ICYmIFt2aWV3IHJlc3BvbmRzVG9TZWxlY3RvcjpAc2VsZWN0b3IoZm9udCld' >> Tweak.x.b64
+          echo 'KSB7CiAgICAgICAgICAgIGJhc2VGb250ID0gW3ZpZXcgdmFsdWVGb3JLZXk6QCJmb250Il07CiAg' >> Tweak.x.b64
+          echo 'ICAgICAgfQogICAgICAgIGlmICghYmFzZUZvbnQpIGJhc2VGb250ID0gW1VJRm9udCBzeXN0ZW1G' >> Tweak.x.b64
+          echo 'b250T2ZTaXplOjE0LjAgd2VpZ2h0OlVJRm9udFdlaWdodFNlbWlib2xkXTsKCiAgICAgICAgQ0dG' >> Tweak.x.b64
+          echo 'bG9hdCBhdmFpbCA9IFNCQXZhaWxhYmxlV2lkdGhGb3JUaW1lVmlldyh2aWV3KTsKICAgICAgICBD' >> Tweak.x.b64
+          echo 'R0Zsb2F0IG5lZWRXaWR0aCA9IFtmdWxsIHNpemVXaXRoQXR0cmlidXRlczpAe05TRm9udEF0dHJp' >> Tweak.x.b64
+          echo 'YnV0ZU5hbWU6IGJhc2VGb250fV0ud2lkdGg7CiAgICAgICAgQ0dGbG9hdCBzY2FsZSA9IDEuMDsK' >> Tweak.x.b64
+          echo 'ICAgICAgICBpZiAobmVlZFdpZHRoID4gYXZhaWwgLSAyLjAgJiYgbmVlZFdpZHRoID4gMC4wKSB7' >> Tweak.x.b64
+          echo 'CiAgICAgICAgICAgIHNjYWxlID0gKGF2YWlsIC0gMi4wKSAvIG5lZWRXaWR0aDsKICAgICAgICAg' >> Tweak.x.b64
+          echo 'ICAgc2NhbGUgPSBNQVgoMC40NSwgTUlOKDEuMCwgc2NhbGUpKTsKICAgICAgICB9CiAgICAgICAg' >> Tweak.x.b64
+          echo 'VUlGb250ICpmaXR0ZWQgPSAoc2NhbGUgPCAwLjk5OSkgPyBbYmFzZUZvbnQgZm9udFdpdGhTaXpl' >> Tweak.x.b64
+          echo 'Ok1BWCg3LjAsIGJhc2VGb250LnBvaW50U2l6ZSAqIHNjYWxlKV0gOiBiYXNlRm9udDsKICAgICAg' >> Tweak.x.b64
+          echo 'ICBCT09MIGlzTGFiZWwgPSBbdmlldyBpc0tpbmRPZkNsYXNzOltVSUxhYmVsIGNsYXNzXV07CiAg' >> Tweak.x.b64
+          echo 'ICAgICAgaWYgKGlzTGFiZWwpIHsKICAgICAgICAgICAgVUlMYWJlbCAqbGFiZWwgPSAoVUlMYWJl' >> Tweak.x.b64
+          echo 'bCAqKXZpZXc7CiAgICAgICAgICAgIGxhYmVsLmZvbnQgPSBmaXR0ZWQ7CiAgICAgICAgICAgIGxh' >> Tweak.x.b64
+          echo 'YmVsLmFkanVzdHNGb250U2l6ZVRvRml0V2lkdGggPSBZRVM7CiAgICAgICAgICAgIGxhYmVsLm1p' >> Tweak.x.b64
+          echo 'bmltdW1TY2FsZUZhY3RvciA9IDAuNDU7CiAgICAgICAgICAgIGxhYmVsLmxpbmVCcmVha01vZGUg' >> Tweak.x.b64
+          echo 'PSBOU0xpbmVCcmVha0J5Q2xpcHBpbmc7CiAgICAgICAgICAgIGxhYmVsLmJhc2VsaW5lQWRqdXN0' >> Tweak.x.b64
+          echo 'bWVudCA9IFVJQmFzZWxpbmVBZGp1c3RtZW50QWxpZ25DZW50ZXJzOwogICAgICAgIH0gZWxzZSBp' >> Tweak.x.b64
+          echo 'ZiAoW3ZpZXcgcmVzcG9uZHNUb1NlbGVjdG9yOkBzZWxlY3RvcihzZXRGb250OildKSB7CiAgICAg' >> Tweak.x.b64
+          echo 'ICAgICAgIFt2aWV3IHNldFZhbHVlOmZpdHRlZCBmb3JLZXk6QCJmb250Il07CiAgICAgICAgfQoK' >> Tweak.x.b64
+          echo 'ICAgICAgICBDR0Zsb2F0IGZpbmFsV2lkdGggPSBbZnVsbCBzaXplV2l0aEF0dHJpYnV0ZXM6QHtO' >> Tweak.x.b64
+          echo 'U0ZvbnRBdHRyaWJ1dGVOYW1lOiBmaXR0ZWR9XS53aWR0aCArIDIuMDsKICAgICAgICBDR0Zsb2F0' >> Tweak.x.b64
+          echo 'IGRlc2lyZWQgPSBNSU4oYXZhaWwsIGZpbmFsV2lkdGgpOwogICAgICAgIGlmIChkZXNpcmVkID4g' >> Tweak.x.b64
+          echo 'Q0dSZWN0R2V0V2lkdGgodmlldy5mcmFtZSkgKyAwLjUpIHsKICAgICAgICAgICAgQ0dSZWN0IGZy' >> Tweak.x.b64
+          echo 'ID0gdmlldy5mcmFtZTsKICAgICAgICAgICAgZnIuc2l6ZS53aWR0aCA9IGRlc2lyZWQ7CiAgICAg' >> Tweak.x.b64
+          echo 'ICAgICAgIHZpZXcuZnJhbWUgPSBmcjsKICAgICAgICB9CiAgICB9IEBmaW5hbGx5IHsKICAgICAg' >> Tweak.x.b64
+          echo 'ICBidXN5ID0gTk87CiAgICB9Cn0KCnN0YXRpYyB2b2lkIFNCUmVmcmVzaEFsbCh2b2lkKSB7CiAg' >> Tweak.x.b64
+          echo 'ICBOU1BvaW50ZXJBcnJheSAqYXJyID0gU0JWaWV3cygpOwogICAgW2FyciBjb21wYWN0XTsKICAg' >> Tweak.x.b64
+          echo 'IGZvciAoTlNVSW50ZWdlciBpID0gMDsgaSA8IGFyci5jb3VudDsgaSsrKSB7CiAgICAgICAgVUlW' >> Tweak.x.b64
+          echo 'aWV3ICp2ID0gKF9fYnJpZGdlIFVJVmlldyAqKVthcnIgcG9pbnRlckF0SW5kZXg6aV07CiAgICAg' >> Tweak.x.b64
+          echo 'ICAgaWYgKHYpIFNCQXBwbHlBdXRvRml0KHYpOwogICAgfQp9CgpAaW50ZXJmYWNlIFNCU2Vjb25k' >> Tweak.x.b64
+          echo 'c0NvbnRyb2xsZXIgOiBOU09iamVjdAorICh2b2lkKXN0YXJ0OworICh2b2lkKXRpY2s7CkBlbmQK' >> Tweak.x.b64
+          echo 'CkBpbXBsZW1lbnRhdGlvbiBTQlNlY29uZHNDb250cm9sbGVyCisgKHZvaWQpc3RhcnQgewogICAg' >> Tweak.x.b64
+          echo 'c3RhdGljIE5TVGltZXIgKnRpbWVyID0gbmlsOwogICAgaWYgKHRpbWVyLnZhbGlkKSByZXR1cm47' >> Tweak.x.b64
+          echo 'CiAgICBOU1RpbWVJbnRlcnZhbCBub3cgPSBbW05TRGF0ZSBkYXRlXSB0aW1lSW50ZXJ2YWxTaW5j' >> Tweak.x.b64
+          echo 'ZTE5NzBdOwogICAgTlNEYXRlICpuZXh0U2Vjb25kID0gW05TRGF0ZSBkYXRlV2l0aFRpbWVJbnRl' >> Tweak.x.b64
+          echo 'cnZhbFNpbmNlMTk3MDpmbG9vcihub3cpICsgMS4wXTsKICAgIHRpbWVyID0gW1tOU1RpbWVyIGFs' >> Tweak.x.b64
+          echo 'bG9jXSBpbml0V2l0aEZpcmVEYXRlOm5leHRTZWNvbmQKICAgICAgICAgICAgICAgICAgICAgICAg' >> Tweak.x.b64
+          echo 'ICAgICAgICAgICAgIGludGVydmFsOjEuMAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg' >> Tweak.x.b64
+          echo 'ICAgICAgICB0YXJnZXQ6c2VsZgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg' >> Tweak.x.b64
+          echo 'c2VsZWN0b3I6QHNlbGVjdG9yKHRpY2spCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg' >> Tweak.x.b64
+          echo 'ICAgICB1c2VySW5mbzpuaWwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBy' >> Tweak.x.b64
+          echo 'ZXBlYXRzOllFU107CiAgICBbW05TUnVuTG9vcCBtYWluUnVuTG9vcF0gYWRkVGltZXI6dGltZXIg' >> Tweak.x.b64
+          echo 'Zm9yTW9kZTpOU1J1bkxvb3BDb21tb25Nb2Rlc107Cn0KKyAodm9pZCl0aWNrIHsKICAgIFNCUmVm' >> Tweak.x.b64
+          echo 'cmVzaEFsbCgpOwp9CkBlbmQKCiVob29rIF9VSVN0YXR1c0JhclN0cmluZ1ZpZXcKLSAodm9pZClz' >> Tweak.x.b64
+          echo 'ZXRUZXh0OihOU1N0cmluZyAqKXRleHQgewogICAgTlNTdHJpbmcgKmJhc2UgPSBuaWw7CiAgICBp' >> Tweak.x.b64
+          echo 'ZiAoU0JFeHRyYWN0QmFzZVRpbWUodGV4dCwgJmJhc2UpKSB7CiAgICAgICAgJW9yaWcoU0JUaW1l' >> Tweak.x.b64
+          echo 'V2l0aFNlY29uZHMoYmFzZSkpOwogICAgICAgIFNCUmVnaXN0ZXJWaWV3KHNlbGYpOwogICAgICAg' >> Tweak.x.b64
+          echo 'IFNCQXBwbHlBdXRvRml0KHNlbGYpOwogICAgfSBlbHNlIHsKICAgICAgICAlb3JpZyh0ZXh0KTsK' >> Tweak.x.b64
+          echo 'ICAgIH0KfQotICh2b2lkKXNldEF0dHJpYnV0ZWRUZXh0OihOU0F0dHJpYnV0ZWRTdHJpbmcgKilh' >> Tweak.x.b64
+          echo 'dHRyaWJ1dGVkVGV4dCB7CiAgICBOU1N0cmluZyAqYmFzZSA9IG5pbDsKICAgIGlmIChTQkV4dHJh' >> Tweak.x.b64
+          echo 'Y3RCYXNlVGltZShhdHRyaWJ1dGVkVGV4dC5zdHJpbmcsICZiYXNlKSkgewogICAgICAgIE5TRGlj' >> Tweak.x.b64
+          echo 'dGlvbmFyeSAqYXR0cnMgPSBhdHRyaWJ1dGVkVGV4dC5sZW5ndGggPyBbYXR0cmlidXRlZFRleHQg' >> Tweak.x.b64
+          echo 'YXR0cmlidXRlc0F0SW5kZXg6MCBlZmZlY3RpdmVSYW5nZTpOVUxMXSA6IEB7fTsKICAgICAgICBO' >> Tweak.x.b64
+          echo 'U011dGFibGVBdHRyaWJ1dGVkU3RyaW5nICpzdHlsZWQgPSBbW05TTXV0YWJsZUF0dHJpYnV0ZWRT' >> Tweak.x.b64
+          echo 'dHJpbmcgYWxsb2NdIGluaXRXaXRoU3RyaW5nOlNCVGltZVdpdGhTZWNvbmRzKGJhc2UpIGF0dHJp' >> Tweak.x.b64
+          echo 'YnV0ZXM6YXR0cnNdOwogICAgICAgICVvcmlnKHN0eWxlZCk7CiAgICAgICAgU0JSZWdpc3RlclZp' >> Tweak.x.b64
+          echo 'ZXcoc2VsZik7CiAgICAgICAgU0JBcHBseUF1dG9GaXQoc2VsZik7CiAgICB9IGVsc2UgewogICAg' >> Tweak.x.b64
+          echo 'ICAgICVvcmlnKGF0dHJpYnV0ZWRUZXh0KTsKICAgIH0KfQotICh2b2lkKWxheW91dFN1YnZpZXdz' >> Tweak.x.b64
+          echo 'IHsKICAgICVvcmlnOwogICAgU0JBcHBseUF1dG9GaXQoc2VsZik7Cn0KLSAodm9pZCl0cmFpdENv' >> Tweak.x.b64
+          echo 'bGxlY3Rpb25EaWRDaGFuZ2U6KFVJVHJhaXRDb2xsZWN0aW9uICopcHJldmlvdXNUcmFpdENvbGxl' >> Tweak.x.b64
+          echo 'Y3Rpb24gewogICAgJW9yaWcocHJldmlvdXNUcmFpdENvbGxlY3Rpb24pOwogICAgU0JBcHBseUF1' >> Tweak.x.b64
+          echo 'dG9GaXQoc2VsZik7Cn0KJWVuZAoKJWhvb2sgX1VJU3RhdHVzQmFyCi0gKHZvaWQpbGF5b3V0U3Vi' >> Tweak.x.b64
+          echo 'dmlld3MgewogICAgJW9yaWc7CiAgICBTQlJlZnJlc2hBbGwoKTsKfQolZW5kCgolY3RvciB7CiAg' >> Tweak.x.b64
+          echo 'ICBpZiAoIVtOU0J1bmRsZS5tYWluQnVuZGxlLmJ1bmRsZVVSTC5sYXN0UGF0aENvbXBvbmVudC5w' >> Tweak.x.b64
+          echo 'YXRoRXh0ZW5zaW9uIGlzRXF1YWxUb1N0cmluZzpAImFwcCJdKSByZXR1cm47CiAgICBTQlZpZXdz' >> Tweak.x.b64
+          echo 'KCk7CiAgICBkaXNwYXRjaF9hZnRlcihkaXNwYXRjaF90aW1lKERJU1BBVENIX1RJTUVfTk9XLCAo' >> Tweak.x.b64
+          echo 'aW50NjRfdCkoMC4zICogTlNFQ19QRVJfU0VDKSksIGRpc3BhdGNoX2dldF9tYWluX3F1ZXVlKCks' >> Tweak.x.b64
+          echo 'IF57CiAgICAgICAgW1NCU2Vjb25kc0NvbnRyb2xsZXIgc3RhcnRdOwogICAgfSk7Cn0K' >> Tweak.x.b64
+          python3 -c "import base64,pathlib; p=pathlib.Path('Tweak.x'); p.write_bytes(base64.b64decode(pathlib.Path('Tweak.x.b64').read_text().replace(chr(10),'')))"
+      - name: Build roothide package
+        run: |
+          make clean || true
+          THEOS_PACKAGE_SCHEME=roothide make package FINALPACKAGE=1
+      - name: Upload deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: StatusBarSeconds-roothide
+          path: packages/*.deb
+          if-no-files-found: error
