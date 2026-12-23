@@ -16,7 +16,7 @@ jobs:
         run: brew install dpkg ldid || true
       - name: Write sources
         run: |
-          echo 'ZXhwb3J0IFBBQ0tBR0VfVkVSU0lPTiA6PSAxLjAuMApleHBvcnQgQVJDSFMgOj0gYXJtNjQgYXJt' > Makefile.b64
+          echo 'ZXhwb3J0IFBBQ0tBR0VfVkVSU0lPTiA6PSAxLjAuMQpleHBvcnQgQVJDSFMgOj0gYXJtNjQgYXJt' > Makefile.b64
           echo 'NjRlCmV4cG9ydCBUQVJHRVQgOj0gaXBob25lOmNsYW5nOmxhdGVzdDoxNS4wCmV4cG9ydCBUSEVP' >> Makefile.b64
           echo 'U19QQUNLQUdFX1NDSEVNRSA/PSByb290aGlkZQoKaW5jbHVkZSAkKFRIRU9TKS9tYWtlZmlsZXMv' >> Makefile.b64
           echo 'Y29tbW9uLm1rCgpUV0VBS19OQU1FID0gU3RhdHVzQmFyU2Vjb25kcwpTdGF0dXNCYXJTZWNvbmRz' >> Makefile.b64
