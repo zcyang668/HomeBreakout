@@ -8,9 +8,18 @@ jobs:
     - uses: Sini921/theos-action@main
     - run: brew install dpkg ldid || true
     - run: git clone --depth 1 https://github.com/mszhangopopop/gracesplit.git gracesplit-src
-    - name: Patch legacy clang flags for Xcode 26
+    - name: Fetch Preferences private framework tbd
+      run: |
+        git clone --depth 1 --filter=blob:none --sparse https://github.com/hirakujira/sdks.git "$RUNNER_TEMP/patched-sdks"
+        cd "$RUNNER_TEMP/patched-sdks"
+        git sparse-checkout set iPhoneOS14.4.sdk/System/Library/PrivateFrameworks/Preferences.framework
+        mkdir -p "$RUNNER_TEMP/pf/Preferences.framework"
+        cp iPhoneOS14.4.sdk/System/Library/PrivateFrameworks/Preferences.framework/Preferences.tbd "$RUNNER_TEMP/pf/Preferences.framework/"
+    - name: Patch build for Xcode 26
       working-directory: gracesplit-src
-      run: python3 -c "from pathlib import Path; [p.write_text(p.read_text().replace(' -Wno-unused-but-set-global','')) for p in [Path('Makefile'),Path('gracesplitprefs/Makefile')]]"
+      run: |
+        python3 -c "from pathlib import Path; [p.write_text(p.read_text().replace(' -Wno-unused-but-set-global','')) for p in [Path('Makefile'),Path('gracesplitprefs/Makefile')]]"
+        echo 'gracesplitprefs_LDFLAGS += -F$(RUNNER_TEMP)/pf' >> gracesplitprefs/Makefile
     - name: Build roothide package
       working-directory: gracesplit-src
       env:
